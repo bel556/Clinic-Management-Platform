@@ -7,7 +7,6 @@ Run from backend/ against a TEST database (it creates and uses blocks in room 3)
     PYTHONPATH=. uv run python tests/concurrency_check.py 10 create
     PYTHONPATH=. uv run python tests/concurrency_check.py 6 move
 Clean up afterwards:  delete from OPERATIONBLOCK where room_id = 3;
-Tip: set db_pool_size=20 in .env when N is larger than the pool size.
 """
 import os, sys, threading, datetime as dt
 from fastapi.testclient import TestClient
