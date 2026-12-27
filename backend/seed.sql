@@ -4,6 +4,8 @@
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE LABRESULT;
+TRUNCATE TABLE LABREQUEST;
 TRUNCATE TABLE MEDICALNOTE;
 TRUNCATE TABLE NOTIFICATION;
 TRUNCATE TABLE QUEUE;
@@ -167,4 +169,99 @@ SELECT v.visit_id,
 FROM VISIT v
 WHERE v.status = 'missed'
 ORDER BY v.visit_date
+LIMIT 1;
+
+--                    LABORATORY                                           --  
+-- Lab technician 
+INSERT INTO EMPLOYEE (full_name, role, email, phone)
+VALUES ('Samira Haddad', 'lab_tech', 'samira.lab@clinic.local', '0550123456');
+
+-- Lab requests 
+INSERT INTO LABREQUEST (visit_id, doctor_id, instructions, status, created_at)
+SELECT v.visit_id,
+       v.doctor_id,
+       'Routine lipid check following blood pressure review.',
+       'completed',
+       TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '09:30:00')
+FROM VISIT v
+WHERE v.patient_id = 1 AND v.doctor_id = 1 AND v.status = 'completed'
+LIMIT 1;
+
+INSERT INTO LABREQUEST (visit_id, doctor_id, instructions, status, created_at)
+SELECT v.visit_id,
+       v.doctor_id,
+       'Baseline blood work for migraine prophylaxis follow-up.',
+       'in_progress',
+       TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '10:25:00')
+FROM VISIT v
+WHERE v.patient_id = 3 AND v.doctor_id = 1 AND v.status = 'completed'
+LIMIT 1;
+
+INSERT INTO LABREQUEST (visit_id, doctor_id, instructions, status, created_at)
+SELECT v.visit_id,
+       v.doctor_id,
+       'Fasting blood sample required before 10:00 AM.',
+       'pending',
+       TIMESTAMP(CURDATE(), '08:50:00')
+FROM VISIT v
+WHERE v.patient_id = 1 AND v.doctor_id = 1 AND v.status = 'checked_in'
+LIMIT 1;
+
+-- Lab results 
+INSERT INTO LABRESULT (
+    lab_request_id, test_name, result_value, unit, reference_range,
+    comments, is_verified, entered_by, verified_by, verified_at, created_at
+)
+SELECT r.lab_request_id,
+       'Total Cholesterol',
+       '185',
+       'mg/dL',
+       '< 200',
+       'Within normal range.',
+       1,
+       e.employee_id,
+       e.employee_id,
+       TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '11:15:00'),
+       TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '09:30:00')
+FROM LABREQUEST r
+JOIN EMPLOYEE e ON e.role = 'lab_tech'
+WHERE r.status = 'completed'
+LIMIT 1;
+
+INSERT INTO LABRESULT (
+    lab_request_id, test_name, result_value, unit, reference_range,
+    comments, is_verified, entered_by, verified_by, verified_at, created_at
+)
+SELECT r.lab_request_id,
+       'Complete Blood Count (CBC)',
+       '13.8',
+       'g/dL',
+       '12.0 - 15.5',
+       'Hemoglobin within normal limits; awaiting final check.',
+       0,
+       e.employee_id,
+       NULL,
+       NULL,
+       TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '10:25:00')
+FROM LABREQUEST r
+JOIN EMPLOYEE e ON e.role = 'lab_tech'
+WHERE r.status = 'in_progress'
+LIMIT 1;
+
+INSERT INTO LABRESULT (lab_request_id, test_name, is_verified, created_at)
+SELECT r.lab_request_id,
+       'Complete Blood Count (CBC)',
+       0,
+       TIMESTAMP(CURDATE(), '08:50:00')
+FROM LABREQUEST r
+WHERE r.status = 'pending'
+LIMIT 1;
+
+INSERT INTO LABRESULT (lab_request_id, test_name, is_verified, created_at)
+SELECT r.lab_request_id,
+       'Fasting Blood Glucose',
+       0,
+       TIMESTAMP(CURDATE(), '08:50:00')
+FROM LABREQUEST r
+WHERE r.status = 'pending'
 LIMIT 1;

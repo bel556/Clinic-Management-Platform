@@ -88,3 +88,31 @@ class MedicalNoteUpdate(BaseModel):
 
     content: str = Field(..., min_length=1)
     is_draft: Optional[bool] = None
+
+
+LAB_REQUEST_STATUS = Literal['pending', 'in_progress', 'completed']
+
+class LabRequestCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    doctor_id: int
+    instructions: Optional[str] = None
+    test_names: list[str] = Field(..., min_length=1)
+
+
+class LabRequestStatusUpdate(BaseModel):
+    status: LAB_REQUEST_STATUS
+
+
+class LabResultUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    result_value: str = Field(..., min_length=1, max_length=255)
+    unit: Optional[str] = Field(None, max_length=50)
+    reference_range: Optional[str] = Field(None, max_length=100)
+    comments: Optional[str] = None
+    entered_by: int
+
+
+class LabResultVerify(BaseModel):
+    verified_by: int

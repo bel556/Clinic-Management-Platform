@@ -6,6 +6,8 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS LABRESULT;
+DROP TABLE IF EXISTS LABREQUEST;
 DROP TABLE IF EXISTS MEDICALNOTE;
 DROP TABLE IF EXISTS NOTIFICATION;
 DROP TABLE IF EXISTS QUEUE;
@@ -138,3 +140,43 @@ CREATE TABLE MEDICALNOTE (
     CONSTRAINT fk_note_visit FOREIGN KEY (visit_id)
         REFERENCES VISIT (visit_id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE IF NOT EXISTS labrequest (
+    lab_request_id INT NOT NULL AUTO_INCREMENT,
+    visit_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    instructions TEXT DEFAULT NULL,
+    status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (lab_request_id),
+    KEY idx_labrequest_visit (visit_id),
+    KEY idx_labrequest_status (status),
+    CONSTRAINT fk_labrequest_visit
+        FOREIGN KEY (visit_id) REFERENCES visit(visit_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_labrequest_doctor
+        FOREIGN KEY (doctor_id) REFERENCES doctor(doctor_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS labresult (
+    lab_result_id INT NOT NULL AUTO_INCREMENT,
+    lab_request_id INT NOT NULL,
+    test_name VARCHAR(150) NOT NULL,
+    result_value VARCHAR(255) DEFAULT NULL,
+    unit VARCHAR(50) DEFAULT NULL,
+    reference_range VARCHAR(100) DEFAULT NULL,
+    comments TEXT DEFAULT NULL,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    entered_by INT DEFAULT NULL,
+    verified_by INT DEFAULT NULL,
+    verified_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (lab_result_id),
+    KEY idx_labresult_request (lab_request_id),
+    CONSTRAINT fk_labresult_request
+        FOREIGN KEY (lab_request_id) REFERENCES labrequest(lab_request_id) ON DELETE CASCADE,
+    CONSTRAINT fk_labresult_entered_by
+        FOREIGN KEY (entered_by) REFERENCES employee(employee_id) ON DELETE SET NULL,
+    CONSTRAINT fk_labresult_verified_by
+        FOREIGN KEY (verified_by) REFERENCES employee(employee_id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
