@@ -15,6 +15,10 @@ TRUNCATE TABLE DOCTOR;
 TRUNCATE TABLE EMPLOYEE;
 TRUNCATE TABLE OFFICE;
 TRUNCATE TABLE PATIENT;
+
+TRUNCATE TABLE OPERATIONBLOCK;
+TRUNCATE TABLE OPERATINGROOM;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Offices -------------------------------------------------------------------
@@ -265,3 +269,24 @@ SELECT r.lab_request_id,
 FROM LABREQUEST r
 WHERE r.status = 'pending'
 LIMIT 1;
+
+
+-- Operating rooms -----------------------------------------------------------
+INSERT INTO OPERATINGROOM (room_id, room_name, room_type, status) VALUES
+    (1, 'OR 1', 'General surgery', 'available'),
+    (2, 'OR 2', 'Orthopedic',      'available'),
+    (3, 'OR 3', 'Cardiac',         'available'),
+    (4, 'OR 4', 'Minor procedures', 'maintenance');
+
+-- Operation blocks ----------------------------------------------------------
+-- Two bookings in OR 1 on the same day (with a gap between them) and one in OR 2.
+INSERT INTO OPERATIONBLOCK (room_id, doctor_id, patient_id, operation_type, start_time, end_time, status) VALUES
+    (1, 1, 4, 'Coronary angioplasty',
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '08:00:00'),
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '10:00:00'), 'booked'),
+    (1, 1, 1, 'Pacemaker implantation',
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '10:30:00'),
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '12:00:00'), 'booked'),
+    (2, 2, 9, 'Lumbar discectomy',
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '09:00:00'),
+        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '11:30:00'), 'booked');

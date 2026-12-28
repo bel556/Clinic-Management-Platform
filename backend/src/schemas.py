@@ -7,6 +7,9 @@ VISIT_STATUS = Literal[
     'completed', 'done', 'missed', 'absent', 'cancelled',
 ]
 
+ROOM_STATUS = Literal['available', 'maintenance']
+BLOCK_STATUS = Literal['booked', 'completed', 'cancelled']
+
 
 class PatientCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -116,3 +119,40 @@ class LabResultUpdate(BaseModel):
 
 class LabResultVerify(BaseModel):
     verified_by: int
+
+
+
+class OperatingRoomCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    room_name: str = Field(..., min_length=1, max_length=100)
+    room_type: Optional[str] = Field(None, max_length=50)
+    status: Optional[ROOM_STATUS] = 'available'
+
+
+class OperatingRoomUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    room_name: Optional[str] = Field(None, min_length=1, max_length=100)
+    room_type: Optional[str] = Field(None, max_length=50)
+    status: Optional[ROOM_STATUS] = None
+
+
+class OperationBlockCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    room_id: int
+    doctor_id: int
+    patient_id: int
+    operation_type: str = Field(..., min_length=1, max_length=100)
+    start_time: datetime
+    duration_minutes: int = Field(..., gt=0, le=1440)
+
+
+class OperationBlockModify(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    room_id: Optional[int] = None
+    operation_type: Optional[str] = Field(None, min_length=1, max_length=100)
+    start_time: Optional[datetime] = None
+    duration_minutes: Optional[int] = Field(None, gt=0, le=1440)

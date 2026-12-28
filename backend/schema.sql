@@ -17,6 +17,8 @@ DROP TABLE IF EXISTS DOCTOR;
 DROP TABLE IF EXISTS EMPLOYEE;
 DROP TABLE IF EXISTS OFFICE;
 DROP TABLE IF EXISTS PATIENT;
+DROP TABLE IF EXISTS OPERATIONBLOCK;
+DROP TABLE IF EXISTS OPERATINGROOM;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -180,3 +182,33 @@ CREATE TABLE IF NOT EXISTS labresult (
     CONSTRAINT fk_labresult_verified_by
         FOREIGN KEY (verified_by) REFERENCES employee(employee_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+
+CREATE TABLE OPERATINGROOM (
+    room_id    INT AUTO_INCREMENT PRIMARY KEY,
+    room_name  VARCHAR(100) NOT NULL,
+    room_type  VARCHAR(50)  NULL,
+    status     ENUM ('available', 'maintenance') NOT NULL DEFAULT 'available',
+    UNIQUE KEY uq_room_name (room_name)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE OPERATIONBLOCK (
+    block_id       INT AUTO_INCREMENT PRIMARY KEY,
+    room_id        INT          NOT NULL,
+    doctor_id      INT          NOT NULL,
+    patient_id     INT          NOT NULL,
+    operation_type VARCHAR(100) NOT NULL,
+    start_time     DATETIME     NOT NULL,
+    end_time       DATETIME     NOT NULL,
+    status         ENUM ('booked', 'completed', 'cancelled') NOT NULL DEFAULT 'booked',
+    created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_block_room_time (room_id, start_time, end_time),
+    KEY idx_block_doctor (doctor_id),
+    CONSTRAINT fk_block_room FOREIGN KEY (room_id)
+        REFERENCES OPERATINGROOM (room_id) ON DELETE CASCADE,
+    CONSTRAINT fk_block_doctor FOREIGN KEY (doctor_id)
+        REFERENCES DOCTOR (doctor_id) ON DELETE CASCADE,
+    CONSTRAINT fk_block_patient FOREIGN KEY (patient_id)
+        REFERENCES PATIENT (patient_id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

@@ -7,6 +7,7 @@ from src.endpoints.notifications import notification_router
 from src.endpoints.consultation import consultation_router
 from src.endpoints.employees import employee_router
 from src.endpoints.laboratory import laboratory_router
+from src.endpoints.operating_rooms import operating_room_router
 
 app = FastAPI(title="Clinic Management API")
 
@@ -35,3 +36,4 @@ app.include_router(notification_router, tags=["Notifications"])
 app.include_router(consultation_router, tags=["Consultation & Medical Notes"])
 app.include_router(employee_router, tags=["Employees"])
 app.include_router(laboratory_router, tags=["Laboratory"])
+app.include_router(operating_room_router, tags=["Operating Rooms"])
